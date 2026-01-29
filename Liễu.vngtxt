@@ -1,0 +1,76 @@
+-- SỬA LẠI DÒNG NÀY ĐỂ TẢI THƯ VIỆN FLUENT
+local Fluent = loadstring(game:HttpGet("https://github.com"))()
+local SaveManager = loadstring(game:HttpGet("https://raw.githubusercontent.com"))()
+local InterfaceManager = loadstring(game:HttpGet("https://raw.githubusercontent.com"))()
+
+local TweenService = game:GetService("TweenService")
+
+local Window = Fluent:CreateWindow({
+    Title = "Banana Hub Clone",
+    SubTitle = "by YourName",
+    TabWidth = 160,
+    Size = UDim2.fromOffset(580, 460),
+    Acrylic = true, 
+    Theme = "Dark",
+    MinimizeKey = Enum.KeyCode.LeftControl
+})
+
+local Tabs = { 
+    Main = Window:AddTab({ Title = "Main", Icon = "home" }),
+    Settings = Window:AddTab({ Title = "Settings", Icon = "settings" })
+}
+
+local Options = Fluent.Options
+
+-- Hàm Tween mượt mà
+function TweenTo(TargetCFrame)
+    local Character = game.Players.LocalPlayer.Character
+    local RootPart = Character and Character:FindFirstChild("HumanoidRootPart")
+    if RootPart then
+        local Distance = (RootPart.Position - TargetCFrame.Position).Magnitude
+        local Speed = 200 
+        local Tween = TweenService:Create(RootPart, TweenInfo.new(Distance / Speed, Enum.EasingStyle.Linear), {CFrame = TargetCFrame})
+        Tween:Play()
+        return Tween
+    end
+end
+
+-- Toggle Auto Farm
+Tabs.Main:AddToggle("AutoFarm", {
+    Title = "Bật Auto Farm Level",
+    Default = false,
+    Callback = function(Value)
+        _G.AutoFarm = Value
+        task.spawn(function()
+            while _G.AutoFarm do
+                task.wait(0.1)
+                -- LƯU Ý: Phải kiểm tra tên quái và đường dẫn 'Enemies' trong game của bạn
+                local Monster = workspace:FindFirstChild("Enemies") and workspace.Enemies:FindFirstChild("Bandit")
+                
+                if Monster and Monster:FindFirstChild("HumanoidRootPart") and Monster:FindFirstChild("Humanoid") and Monster.Humanoid.Health > 0 then
+                    -- Bay phía trên quái 5 studs để tránh bị đánh
+                    TweenTo(Monster.HumanoidRootPart.CFrame * CFrame.new(0, 5, 0))
+                end
+            end
+        end)
+    end
+})
+
+-- Nút đóng Menu nhanh
+Tabs.Settings:AddButton({
+    Title = "Hủy bỏ Menu (Destroy)",
+    Description = "Xóa menu khỏi màn hình",
+    Callback = function()
+        Window:Destroy()
+    end
+})
+
+-- Thông báo khi load xong
+Fluent:Notify({
+    Title = "lieunc",
+    Content = "Lieu Hub Clone đã tải thành công!",
+    Duration = 5
+})
+
+-- Tự động chọn Tab Main khi mở
+Window:SelectTab(1)
